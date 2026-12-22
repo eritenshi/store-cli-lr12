@@ -103,11 +103,21 @@ pip install -r requirements.txt
 | `--tax` | — | `float` | Нет | `None` | Налоговая ставка в долях (например, `0.20`) |
 | `--help` | `-h` | — | Нет | — | Вывод справки по использованию |
 
-## Запуск модульных тестов
-### Запуск всех 27 модульных тестов с подробным выводом:
+## Тестирование
 
-    pytest tests/ -v
+Модульные тесты написаны с использованием фреймворка `pytest` (фикстуры `@pytest.fixture`, параметризация `@pytest.mark.parametrize`, проверка исключений `pytest.raises`) и расположены в директории `tests/`:
 
+- `tests/test_factories.py` — тесты фабрик преобразователей и конвейера;
+- `tests/test_decorators.py` — тесты декораторов `@log_calls`, `@count_calls`, `@retry` и сохранения метаданных (`functools.wraps`);
+- `tests/test_analyzers.py` — тесты класса-анализатора (`__len__`, `__call__`, `__str__`, `history()`);
+- `tests/test_pipeline.py` — тесты класса-конвейера (`process()`, `__len__`, `__iter__`);
+- `tests/test_edge_cases.py` — тесты граничных случаев и обработки исключений.
+
+Запуск всех тестов с подробным выводом:
+
+```bash
+pytest tests/ -v
+```
 
 ## Автор и репозиторий
 
@@ -195,3 +205,31 @@ pip install -r requirements.txt
 
     python -c "import sys, timeit; sys.path.insert(0, 'src'); from storecli.factories import create_category_filter, create_discount_applier, create_tax_calculator; items = [{'name': f'Товар {i}', 'category': 'Электроника' if i % 2 == 0 else 'Техника', 'price': 1000.0 + i} for i in range(100)]; print('filter 1000x:', round(timeit.timeit(lambda: create_category_filter('Электроника')(items), number=1000), 4), 's'); print('discount 1000x:', round(timeit.timeit(lambda: create_discount_applier(10)(items), number=1000), 4), 's'); print('tax 1000x:', round(timeit.timeit(lambda: create_tax_calculator(0.2)(items), number=1000), 4), 's')"
     python -c "import logging, timeit, main; logging.disable(logging.CRITICAL); print('process 50x:', round(timeit.timeit(lambda: main.main(['-i', 'data/input.json', '-o', 'data/output.json', '--mode', 'process', '--category', 'Электроника', '--discount', '10', '--tax', '0.2']), number=50), 4), 's'); print('analyze 50x:', round(timeit.timeit(lambda: main.main(['-i', 'data/input.json', '--mode', 'analyze', '--category', 'Электроника', '--discount', '10', '--tax', '0.2']), number=50), 4), 's'); print('stats 50x:', round(timeit.timeit(lambda: main.main(['-i', 'data/input.json', '--mode', 'stats']), number=50), 4), 's')"
+
+## Покрытие кода
+
+```bash
+coverage run -m pytest tests/ -v
+coverage report
+```
+
+Результат замера:
+
+```text
+Name                                     Stmts   Miss  Cover
+------------------------------------------------------------
+src\storecli\__init__.py                     7      0   100%
+src\storecli\analyzers\__init__.py           2      0   100%
+src\storecli\analyzers\analyzer.py          23      0   100%
+src\storecli\decorators\__init__.py          2      0   100%
+src\storecli\decorators\tools.py            40      1    98%
+src\storecli\factories\__init__.py           2      0   100%
+src\storecli\factories\transformers.py      25      0   100%
+src\storecli\logger.py                      20      0   100%
+src\storecli\pipeline\__init__.py            2      0   100%
+src\storecli\pipeline\processor.py          18      0   100%
+------------------------------------------------------------
+TOTAL                                      141      1    99%
+```
+
+**Анализ покрытия:** общее покрытие составляет **99%** (при требовании ≥ 70%). Все модули пакета покрыты на **100%**, кроме `src/storecli/decorators/tools.py` (**98%**) — единственная непокрытая строка относится к защитной ветке декоратора, не возникающей в стандартных сценариях. Подробный отчёт приведён в [REPORT_COVERAGE.md](REPORT_COVERAGE.md).
