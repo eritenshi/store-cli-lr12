@@ -1,57 +1,67 @@
-# store-cli
+# store-cli (ЛР № 12)
 
-Консольная утилита для фильтрации каталога товаров, расчёта скидок и налогов, а также анализа корзины покупок на базе модульного пакета `storecli`.
-
-## Вариант и предметная область
-
-* **Вариант ЛР № 8:** `Closure_6` (студенты № 6 / № 12)
-* **Предметная область:** Товары / корзина интернет-магазина (`list[dict]`)
-* **Обоснование формата входных данных:** Выбран формат `.json`, так как каждый товар представляет собой структурированную запись с несколькими разнотипными полями (`name`, `category`, `price`).
+CLI-инструмент для обработки каталога товаров (`list[dict]`), расчёта скидок, налогов и анализа корзины на базе пакета `storecli` (вариант `Closure_6`).
 
 ## Структура проекта
 
-    store-cli/
-    ├── README.md
-    ├── LICENSE
-    ├── requirements.txt
-    ├── .gitignore
-    ├── main.py
-    ├── data/
-    │   ├── input.json
-    │   ├── output.json        #игнорируется Git
-    │   └── app.log            #игнорируется Git
-    ├── src/
-    │   └── storecli/
-    │       ├── __init__.py
-    │       ├── factories/
-    │       │   ├── __init__.py
-    │       │   └── transformers.py
-    │       ├── decorators/
-    │       │   ├── __init__.py
-    │       │   └── tools.py
-    │       ├── analyzers/
-    │       │   ├── __init__.py
-    │       │   └── analyzer.py
-    │       └── pipeline/
-    │           ├── __init__.py
-    │           └── processor.py
-    ├── tests/
-    │   ├── __init__.py
-    │   ├── test_factories.py
-    │   ├── test_decorators.py
-    │   ├── test_analyzers.py
-    │   └── test_pipeline.py
-    └── examples/
-        └── demo_usage.sh
+* `src/storecli/` — исходный код (`factories`, `decorators`, `analyzers`, `pipeline`, `logger.py`).
+* `tests/` — 27 модульных тестов на `pytest` (`test_factories.py`, `test_decorators.py`, `test_analyzers.py`, `test_pipeline.py`, `test_edge_cases.py`).
+* `main.py` — точка входа CLI.
+* `REPORT_COVERAGE.md` — отчёт о покрытии кода (`87%`).
+* `REPORT_DEBUGGING.md`, `REPORT_PROFILING.md` — отчёты по отладке и профилированию.
 
-## Установка и требования
+## Установка и запуск
 
-* Требуется **Python 3.10+**.
-* Внешние библиотеки не используются (только стандартная библиотека Python).
-* Клонирование репозитория:
+Требуется Python 3.10+ и зависимости из `requirements.txt` (`pytest>=7.0`, `coverage>=7.0`).
 
-    git clone https://github.com/eritenshi/store-cli.git
-    cd store-cli
+```bash
+git clone https://github.com
+cd store-cli-lr12
+pip install -r requirements.txt
+
+## Структура проекта
+
+```text
+store-cli-lr12/
+├── README.md
+├── REPORT_DEBUGGING.md
+├── REPORT_PROFILING.md
+├── REPORT_COVERAGE.md
+├── LICENSE
+├── requirements.txt
+├── conftest.py
+├── .gitignore
+├── main.py
+├── buggy_closure_6.py
+├── data/
+│   ├── input.json
+│   ├── output.json        # игнорируется Git
+│   └── app.log            # игнорируется Git
+├── src/
+│   └── storecli/
+│       ├── __init__.py
+│       ├── logger.py
+│       ├── factories/
+│       │   ├── __init__.py
+│       │   └── transformers.py
+│       ├── decorators/
+│       │   ├── __init__.py
+│       │   └── tools.py
+│       ├── analyzers/
+│       │   ├── __init__.py
+│       │   └── analyzer.py
+│       └── pipeline/
+│           ├── __init__.py
+│           └── processor.py
+└── tests/
+    ├── __init__.py
+    ├── test_factories.py
+    ├── test_decorators.py
+    ├── test_analyzers.py
+    ├── test_pipeline.py
+    └── test_edge_cases.py
+
+
 
 ## Примеры запуска
 
@@ -95,13 +105,15 @@
 | `--help` | `-h` | — | Нет | — | Вывод справки по использованию |
 
 ## Запуск модульных тестов
+### Запуск всех 27 модульных тестов с подробным выводом:
 
-    python -m unittest discover tests -v
+    pytest tests/ -v
+
 
 ## Автор и репозиторий
 
 * **Автор:** Исламова Вероника Валерьевна, группа ИТ-7
-* **GitHub:** https://github.com/eritenshi/store-cli
+* **GitHub:** https://github.com/eritenshi/store-cli-lr12
 
 ## Команды для демонстрации и проверки на защите
 
