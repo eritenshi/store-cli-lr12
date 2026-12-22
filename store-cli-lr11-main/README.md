@@ -1,0 +1,183 @@
+# store-cli
+
+Консольная утилита для фильтрации каталога товаров, расчёта скидок и налогов, а также анализа корзины покупок на базе модульного пакета `storecli`.
+
+## Вариант и предметная область
+
+* **Вариант ЛР № 8:** `Closure_6` (студенты № 6 / № 12)
+* **Предметная область:** Товары / корзина интернет-магазина (`list[dict]`)
+* **Обоснование формата входных данных:** Выбран формат `.json`, так как каждый товар представляет собой структурированную запись с несколькими разнотипными полями (`name`, `category`, `price`).
+
+## Структура проекта
+
+    store-cli/
+    ├── README.md
+    ├── LICENSE
+    ├── requirements.txt
+    ├── .gitignore
+    ├── main.py
+    ├── data/
+    │   ├── input.json
+    │   ├── output.json        #игнорируется Git
+    │   └── app.log            #игнорируется Git
+    ├── src/
+    │   └── storecli/
+    │       ├── __init__.py
+    │       ├── factories/
+    │       │   ├── __init__.py
+    │       │   └── transformers.py
+    │       ├── decorators/
+    │       │   ├── __init__.py
+    │       │   └── tools.py
+    │       ├── analyzers/
+    │       │   ├── __init__.py
+    │       │   └── analyzer.py
+    │       └── pipeline/
+    │           ├── __init__.py
+    │           └── processor.py
+    ├── tests/
+    │   ├── __init__.py
+    │   ├── test_factories.py
+    │   ├── test_decorators.py
+    │   ├── test_analyzers.py
+    │   └── test_pipeline.py
+    └── examples/
+        └── demo_usage.sh
+
+## Установка и требования
+
+* Требуется **Python 3.10+**.
+* Внешние библиотеки не используются (только стандартная библиотека Python).
+* Клонирование репозитория:
+
+    git clone https://github.com/eritenshi/store-cli.git
+    cd store-cli
+
+## Примеры запуска
+
+1. Просмотр справки по всем аргументам:
+
+    python main.py --help
+
+2. Обработка каталога в режиме конвейера (`process`) с фильтрацией по категории, скидкой 10%, налогом 20% и подробным выводом (`-v`):
+
+    python main.py -i data/input.json -o data/output.json --mode process --category "Электроника" --discount 10 --tax 0.20 -v
+
+3. Анализ корзины (`analyze`) с просмотром истории применённых операций:
+
+    python main.py -i data/input.json --mode analyze --category "Электроника" --discount 15
+
+4. Вывод сводной статистики по каталогу (`stats` — количество позиций, общая стоимость, средняя цена, диапазон цен и уникальные категории):
+
+    python main.py -i data/input.json --mode stats
+
+## Формат входного файла
+
+Входной файл `data/input.json` содержит JSON-массив объектов товаров:
+
+    [
+      {"name": "Компьютер", "category": "Электроника", "price": 90000},
+      {"name": "Мышка", "category": "Электроника", "price": 3000},
+      {"name": "Кофемашина", "category": "Техника", "price": 25000}
+    ]
+
+## Таблица аргументов CLI
+
+| Аргумент | Короткий | Тип | Обязательный | По умолчанию | Назначение |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `--input` | `-i` | `str` | Да | — | Путь к входному JSON-файлу |
+| `--output` | `-o` | `str` | Нет | `data/output.json` | Путь к выходному JSON-файлу |
+| `--mode` | `-m` | `str` | Нет | `process` | Режим работы (`process`, `analyze`, `stats`) |
+| `--verbose` | `-v` | флаг | Нет | `False` | Подробный вывод шагов и декораторов |
+| `--category` | — | `str` | Нет | `None` | Фильтрация товаров по категории |
+| `--discount` | — | `float` | Нет | `None` | Скидка на товары в процентах |
+| `--tax` | — | `float` | Нет | `None` | Налоговая ставка в долях (например, `0.20`) |
+| `--help` | `-h` | — | Нет | — | Вывод справки по использованию |
+
+## Запуск модульных тестов
+
+    python -m unittest discover tests -v
+
+## Автор и репозиторий
+
+* **Автор:** Исламова Вероника Валерьевна, группа ИТ-7
+* **GitHub:** https://github.com/eritenshi/store-cli
+
+## Команды для демонстрации и проверки на защите
+
+### 1. Вывод архитектуры (структуры) проекта в терминале PowerShell
+
+    Get-ChildItem -Recurse -Name | Where-Object { $_ -notmatch '(\.venv|\.git|__pycache__|\.idea)' }
+
+### 2. Справка CLI и запуск модульных тестов
+
+    python main.py --help
+    python -m unittest discover tests -v
+
+### 3. Запуск всех режимов работы (`process`, `analyze`, `stats`)
+
+    python main.py -i data/input.json -o data/output.json --mode process --category "Электроника" --discount 10 --tax 0.20 -v
+    python main.py -i data/input.json --mode analyze --category "Электроника" --discount 10
+    python main.py -i data/input.json --mode stats
+
+### 4. Проверка негативных сценариев (коды выхода 1, 0, 3, 2) и журнала `app.log`
+
+    python main.py -i missing.json; echo "Код выхода: $LASTEXITCODE"
+    python main.py -i data/; echo "Код выхода: $LASTEXITCODE"
+    "" | Out-File -Encoding utf8 data/empty.json; python main.py -i data/empty.json; echo "Код выхода: $LASTEXITCODE"
+    "{ broken" | Out-File -Encoding utf8 data/broken.json; python main.py -i data/broken.json; echo "Код выхода: $LASTEXITCODE"
+    "[]" | Out-File -Encoding utf8 data/readonly.json; attrib +R data/readonly.json; python main.py -i data/input.json -o data/readonly.json; echo "Код выхода: $LASTEXITCODE"
+    attrib -R data/readonly.json; Remove-Item data/empty.json, data/broken.json, data/readonly.json
+    Get-Content data/app.log -Tail 15 -Encoding UTF8
+
+## Логирование
+
+Проект использует стандартный модуль `logging`, настроенный в `src/storecli/logger.py` (функция `setup_logging`).
+
+* **Формат записи:** `[YYYY-MM-DD HH:MM:SS] [LEVEL] сообщение`.
+* **Уровни логирования:**
+  * `DEBUG` — аргументы запуска, пошаговый прогресс `CheckoutPipeline.process()` и вызовы декоратора `@log_calls` (включается в консоли флагом `-v` / `--verbose`).
+  * `INFO` — запуск утилиты, загрузка входного файла, сохранение результата, вывод режимов `analyze` и `stats`, успешное завершение.
+  * `WARNING` — пустой входной файл, отсутствие заданных фильтров, повторные попытки `@retry`.
+  * `ERROR` — ошибки входного/выходного файла и повреждённый JSON.
+* **Вывод:** одновременно в консоль (`StreamHandler`) и в файл `data/app.log` (`FileHandler`, режим дозаписи `"a"`, кодировка `utf-8`, уровень `DEBUG`).
+
+## Отладка
+
+Отладка варианта `Closure_6` выполнена в PyCharm без использования `print()`:
+
+1. Откройте `buggy_closure_6.py` и кликните слева от номера нужной строки, чтобы поставить красную точку останова (breakpoint).
+2. Запустите отладку сочетанием клавиш `Shift + F9`.
+3. Выполняйте код пошагово (`F8` — Step Over, `F7` — Step Into) и контролируйте значения переменных в панели **Variables**.
+
+Подробная таблица всех 7 найденных и исправленных багов находится в файле `REPORT_DEBUGGING.md`.
+
+## Профилирование
+
+Замер производительности через `cProfile` и `timeit`:
+
+    python -m cProfile -s cumulative main.py -i data/input.json --mode process --category "Электроника" --discount 10 --tax 0.20
+    python -c "import sys, timeit; sys.path.insert(0, 'src'); from storecli.factories import create_category_filter; items = [{'name': f'T{i}', 'category': 'Электроника', 'price': 100.0} for i in range(100)]; print(timeit.timeit(lambda: create_category_filter('Электроника')(items), number=1000))"
+
+Полные результаты замеров и рекомендации по оптимизации приведены в файле `REPORT_PROFILING.md`.
+
+## Команды для демонстрации ЛР № 11 на защите
+
+### 1. Проверка отсутствия `print()` внутри пакета `src/storecli/`
+
+    Select-String -Path src\storecli\*.py, src\storecli\*\*.py -Pattern "print\("
+
+### 2. Сравнение вывода логов без `-v` (`INFO`) и с `-v` (`DEBUG`)
+
+    python main.py -i data/input.json --mode process --category "Электроника" --discount 10 --tax 0.20
+    python main.py -i data/input.json --mode process --category "Электроника" --discount 10 --tax 0.20 -v
+    Get-Content data/app.log -Tail 12 -Encoding UTF8
+
+### 3. Профилирование через `cProfile` (топ функций по `cumtime`)
+
+    python -m cProfile -s cumulative main.py -i data/input.json --mode process --category "Электроника" --discount 10 --tax 0.20 | Select-Object -First 22
+
+### 4. Замеры скорости фабрик и режимов через `timeit`
+
+    python -c "import sys, timeit; sys.path.insert(0, 'src'); from storecli.factories import create_category_filter, create_discount_applier, create_tax_calculator; items = [{'name': f'Товар {i}', 'category': 'Электроника' if i % 2 == 0 else 'Техника', 'price': 1000.0 + i} for i in range(100)]; print('filter 1000x:', round(timeit.timeit(lambda: create_category_filter('Электроника')(items), number=1000), 4), 's'); print('discount 1000x:', round(timeit.timeit(lambda: create_discount_applier(10)(items), number=1000), 4), 's'); print('tax 1000x:', round(timeit.timeit(lambda: create_tax_calculator(0.2)(items), number=1000), 4), 's')"
+    python -c "import logging, timeit, main; logging.disable(logging.CRITICAL); print('process 50x:', round(timeit.timeit(lambda: main.main(['-i', 'data/input.json', '-o', 'data/output.json', '--mode', 'process', '--category', 'Электроника', '--discount', '10', '--tax', '0.2']), number=50), 4), 's'); print('analyze 50x:', round(timeit.timeit(lambda: main.main(['-i', 'data/input.json', '--mode', 'analyze', '--category', 'Электроника', '--discount', '10', '--tax', '0.2']), number=50), 4), 's'); print('stats 50x:', round(timeit.timeit(lambda: main.main(['-i', 'data/input.json', '--mode', 'stats']), number=50), 4), 's')"
