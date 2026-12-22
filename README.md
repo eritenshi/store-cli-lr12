@@ -2,22 +2,11 @@
 
 CLI-инструмент для обработки каталога товаров (`list[dict]`), расчёта скидок, налогов и анализа корзины на базе пакета `storecli` (вариант `Closure_6`).
 
-## Структура проекта
+## Вариант и предметная область
 
-* `src/storecli/` — исходный код (`factories`, `decorators`, `analyzers`, `pipeline`, `logger.py`).
-* `tests/` — 27 модульных тестов на `pytest` (`test_factories.py`, `test_decorators.py`, `test_analyzers.py`, `test_pipeline.py`, `test_edge_cases.py`).
-* `main.py` — точка входа CLI.
-* `REPORT_COVERAGE.md` — отчёт о покрытии кода (`87%`).
-* `REPORT_DEBUGGING.md`, `REPORT_PROFILING.md` — отчёты по отладке и профилированию.
-
-## Установка и запуск
-
-Требуется Python 3.10+ и зависимости из `requirements.txt` (`pytest>=7.0`, `coverage>=7.0`).
-
-```bash
-git clone https://github.com
-cd store-cli-lr12
-pip install -r requirements.txt
+* **Вариант ЛР № 8–12:** `Closure_6` (студенты № 6 / № 12)
+* **Предметная область:** Товары / корзина интернет-магазина (`list[dict]`)
+* **Обоснование формата входных данных:** Выбран формат `.json`, так как каждый товар представляет собой структурированную запись с несколькими разнотипными полями (`name`, `category`, `price`).
 
 ## Структура проекта
 
@@ -60,8 +49,18 @@ store-cli-lr12/
     ├── test_analyzers.py
     ├── test_pipeline.py
     └── test_edge_cases.py
+```
 
 
+## Установка и запуск
+
+Требуется Python 3.10+ и зависимости из requirements.txt (pytest>=7.0, coverage>=7.0).
+```
+bash
+git clone https://github.com/eritenshi/store-cli-lr12
+cd store-cli-lr12
+pip install -r requirements.txt
+```
 
 ## Примеры запуска
 
@@ -175,9 +174,12 @@ store-cli-lr12/
 
 ## Команды для демонстрации ЛР № 11 на защите
 
-### 1. Проверка отсутствия `print()` внутри пакета `src/storecli/`
+### 1. Запуск тестов и отчёт о покрытии кода
 
-    Select-String -Path src\storecli\*.py, src\storecli\*\*.py -Pattern "print\("
+    pytest tests/ -v 
+    coverage run --source=src/storecli -m pytest tests/ -v
+    coverage report
+
 
 ### 2. Сравнение вывода логов без `-v` (`INFO`) и с `-v` (`DEBUG`)
 
